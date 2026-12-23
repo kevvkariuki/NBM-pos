@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#09101e" />
+  <meta name="description" content="Nairobi Bike Medic POS. Every Pedal Counts." />
+  <title>Nairobi Bike Medic POS</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icon.svg" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">⚙</div>
+      <div>
+        <h1 id="businessName">Nairobi Bike Medic</h1>
+        <p><span id="businessSlogan">Every Pedal Counts.</span> <span class="dot">•</span> POS</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <span id="todayLabel" class="today"></span>
+      <button id="installBtn" class="btn ghost hidden" type="button">Install App</button>
+      <button id="editModeBtn" class="btn orange" type="button">Edit Items / Prices</button>
+    </div>
+  </header>
+
+  <nav class="tabs" aria-label="Main">
+    <button class="tab active" data-view="pos" type="button">🧾 POS</button>
+    <button class="tab" data-view="sales" type="button">📚 Sales</button>
+    <button class="tab" data-view="items" type="button">✏️ Items</button>
+    <button class="tab" data-view="reports" type="button">📊 Reports</button>
+    <button class="tab" data-view="settings" type="button">⚙️ Settings</button>
+  </nav>
+
+  <main>
+    <!-- POS -->
+    <section id="view-pos" class="view active">
+      <div class="pos-layout">
+        <div class="catalog card">
+          <div class="toolbar">
+            <label class="search">
+              <span>🔎</span>
+              <input id="searchInput" type="search" placeholder="Search service, part, brake, tube..." autocomplete="off" />
+            </label>
+            <select id="typeFilter" aria-label="Filter by type">
+              <option value="all">All types</option>
+              <option value="service">Services</option>
+              <option value="part">Parts</option>
+              <option value="transport">Transport</option>
+            </select>
+          </div>
+          <div id="categoryChips" class="chips"></div>
+          <div id="productGrid" class="product-grid"></div>
+          <p id="emptyProducts" class="empty hidden">No items found. Add one in Items.</p>
+        </div>
+
+        <aside class="cart card" id="cartPanel">
+          <div class="cart-head">
+            <div>
+              <h2>Current Sale</h2>
+              <p id="cartCount">0 items</p>
+            </div>
+            <button id="clearCartBtn" class="btn small ghost" type="button">Clear</button>
+          </div>
+
+          <div class="customer-grid">
+            <input id="customerName" placeholder="Customer name" autocomplete="name" />
+            <input id="customerPhone" placeholder="Phone e.g. 0712..." inputmode="tel" autocomplete="tel" />
+            <input id="customerBike" placeholder="Bike e.g. Giant MTB" />
+            <input id="customerLocation" placeholder="Location e.g. Westlands" />
+          </div>
+
+          <div id="cartItems" class="cart-items"></div>
+          <p id="emptyCart" class="empty">Tap a service or part to add it here.</p>
+
+          <details class="custom-box">
+            <summary>+ Add custom item / part</summary>
+            <div class="custom-grid">
+              <input id="customName" placeholder="Item name" />
+              <input id="customPrice" type="number" min="0" step="1" placeholder="Price KSh" inputmode="decimal" />
+              <button id="addCustomBtn" class="btn navy" type="button">Add</button>
+            </div>
+          </details>
+
+          <div class="totals">
+            <label>Discount
+              <span class="discount-row">
+                <input id="discountValue" type="number" min="0" step="1" value="0" inputmode="decimal" />
+                <select id="discountType">
+                  <option value="amount">KSh</option>
+                  <option value="percent">%</option>
+                </select>
+              </span>
+            </label>
+            <div class="total-row"><span>Subtotal</span><strong id="subtotalEl">KSh 0</strong></div>
+            <div class="total-row"><span>Discount</span><strong id="discountEl">- KSh 0</strong></div>
+            <div class="total-row" id="taxRow"><span>Tax</span><strong id="taxEl">KSh 0</strong></div>
+            <div class="grand-row"><span>Total</span><strong id="grandTotalEl">KSh 0</strong></div>
+          </div>
+
+          <div class="payment-grid">
+            <label>Payment
+              <select id="paymentMethod">
+                <option>M-Pesa</option>
+                <option>Cash</option>
+                <option>Card</option>
+                <option>Bank Transfer</option>
+                <option>Credit / Balance</option>
+              </select>
+            </label>
+            <label>Amount paid
+              <input id="amountPaid" type="number" min="0" step="1" placeholder="0" inputmode="decimal" />
+            </label>
+            <label class="wide">M-Pesa code / note
+              <input id="paymentNote" placeholder="e.g. QK12ABC345" />
+            </label>
+          </div>
+          <div class="change-row"><span>Change / Balance</span><strong id="changeEl">KSh 0</strong></div>
+
+          <button id="completeSaleBtn" class="btn orange big" type="button">Complete Sale & Receipt</button>
+          <button id="holdSaleBtn" class="btn ghost wide-btn" type="button">Hold Sale</button>
+          <div id="heldSales" class="held-sales"></div>
+        </aside>
+      </div>
+      <button id="mobileCartBtn" class="mobile-cart-btn" type="button">View Sale • KSh 0</button>
+    </section>
+
+    <!-- SALES -->
+    <section id="view-sales" class="view">
+      <div class="section-head">
+        <div><h2>Sales History</h2><p>Search, reopen receipts, export records.</p></div>
+        <div class="head-actions">
+          <input id="salesSearch" type="search" placeholder="Search customer, phone, receipt..." />
+          <button id="exportCsvBtn" class="btn navy" type="button">Export CSV</button>
+        </div>
+      </div>
+      <div class="stats-grid" id="salesStats"></div>
+      <div id="salesList" class="sales-list"></div>
+    </section>
+
+    <!-- ITEMS -->
+    <section id="view-items" class="view">
+      <div class="section-head">
+        <div><h2>Items, Services & Prices</h2><p>Edit on site. Changes save on this device and appear in POS immediately.</p></div>
+        <button id="newItemBtn" class="btn orange" type="button">+ Add Item</button>
+      </div>
+
+      <form id="itemForm" class="card item-form hidden">
+        <h3 id="itemFormTitle">Add Item</h3>
+        <input type="hidden" id="itemId" />
+        <label>Name<input id="itemName" required placeholder="e.g. Brake pad replacement" /></label>
+        <label>Category<input id="itemCategory" required list="categoryList" placeholder="e.g. Brakes" /></label>
+        <datalist id="categoryList"></datalist>
+        <label>Type
+          <select id="itemType">
+            <option value="service">Service</option>
+            <option value="part">Part / Product</option>
+            <option value="transport">Transport</option>
+          </select>
+        </label>
+        <label>Selling price KSh<input id="itemPrice" type="number" min="0" step="1" required inputmode="decimal" /></label>
+        <label>Cost price KSh<input id="itemCost" type="number" min="0" step="1" value="0" inputmode="decimal" /></label>
+        <label>Stock qty<input id="itemStock" type="number" step="1" value="0" inputmode="numeric" /></label>
+        <label class="check"><input id="itemTrackStock" type="checkbox" /> Track stock</label>
+        <label class="check"><input id="itemActive" type="checkbox" checked /> Show in POS</label>
+        <label class="wide">Note / time<input id="itemNote" placeholder="e.g. 20-30 min, labour only" /></label>
+        <div class="form-actions wide">
+          <button class="btn orange" type="submit">Save Item</button>
+          <button id="cancelItemBtn" class="btn ghost" type="button">Cancel</button>
+        </div>
+      </form>
+
+      <div class="toolbar card slim">
+        <label class="search"><span>🔎</span><input id="itemSearch" type="search" placeholder="Search items to edit..." /></label>
+      </div>
+      <div id="itemsList" class="items-list"></div>
+    </section>
+
+    <!-- REPORTS -->
+    <section id="view-reports" class="view">
+      <div class="section-head">
+        <div><h2>Reports</h2><p>Quick totals from saved sales on this device.</p></div>
+        <select id="reportRange">
+          <option value="today">Today</option>
+          <option value="week">Last 7 days</option>
+          <option value="month">Last 30 days</option>
+          <option value="all">All time</option>
+        </select>
+      </div>
+      <div class="stats-grid" id="reportStats"></div>
+      <div class="report-grid">
+        <div class="card"><h3>Payment Breakdown</h3><div id="paymentBreakdown"></div></div>
+        <div class="card"><h3>Top Items</h3><div id="topItems"></div></div>
+        <div class="card"><h3>Low Stock</h3><div id="lowStock"></div></div>
+      </div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section id="view-settings" class="view">
+      <div class="section-head">
+        <div><h2>Settings</h2><p>Business details shown on receipts.</p></div>
+      </div>
+      <form id="settingsForm" class="card settings-form">
+        <label>Business name<input id="setBusinessName" /></label>
+        <label>Slogan<input id="setSlogan" /></label>
+        <label>Phone / WhatsApp<input id="setPhone" /></label>
+        <label>Email<input id="setEmail" type="email" /></label>
+        <label>Base / Location<input id="setLocation" /></label>
+        <label>Tax %<input id="setTaxRate" type="number" min="0" step="0.1" /></label>
+        <label>Edit PIN<input id="setPin" inputmode="numeric" maxlength="8" /></label>
+        <label class="wide">Receipt footer<input id="setReceiptFooter" /></label>
+        <div class="form-actions wide"><button class="btn orange" type="submit">Save Settings</button></div>
+      </form>
+
+      <div class="card data-box">
+        <h3>Backup & Restore</h3>
+        <p>Data is saved in this browser on this device. Export a backup regularly, especially before changing phones or clearing browser data.</p>
+        <div class="head-actions">
+          <button id="exportBackupBtn" class="btn navy" type="button">Export Backup</button>
+          <label class="btn ghost file-btn">Import Backup<input id="importBackupInput" type="file" accept="application/json" hidden /></label>
+          <button id="resetDemoBtn" class="btn danger" type="button">Reset Items to Website Prices</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="receiptModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div id="receiptContent"></div>
+      <div class="modal-actions">
+        <button id="printReceiptBtn" class="btn navy" type="button">Print</button>
+        <button id="whatsappReceiptBtn" class="btn green" type="button">WhatsApp Receipt</button>
+        <button id="copyReceiptBtn" class="btn ghost" type="button">Copy</button>
+        <button id="closeReceiptBtn" class="btn orange" type="button">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="pinModal" class="modal hidden" role="dialog" aria-modal="true">
+    <form id="pinForm" class="modal-card small">
+      <h2>Edit Mode</h2>
+      <p>Enter PIN to edit items, prices and settings.</p>
+      <input id="pinInput" type="password" inputmode="numeric" autocomplete="current-password" placeholder="PIN" />
+      <p class="hint">Default PIN: 1234. Change it in Settings.</p>
+      <div class="modal-actions">
+        <button id="cancelPinBtn" class="btn ghost" type="button">Cancel</button>
+        <button class="btn orange" type="submit">Unlock</button>
+      </div>
+    </form>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+  <div id="printArea"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
