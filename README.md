@@ -73,3 +73,4 @@ Next upgrade when ready: connect Supabase or Firebase for login, cloud sync, mul
 - `service-worker.js` offline cache
 - `icon.svg` app icon
 - `vercel.json` Vercel settings
+# NBM-pos
