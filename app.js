@@ -19,7 +19,7 @@ const DEFAULT_SETTINGS = {
 // [category, name, price, note, type, stock, cost]
 const CATALOG = [
   ['Full Service Packages','Basic Service',1500,'45-60 min, quick adjustments and safety check','service',0,0],
-  ['Full Service Packages','Standard Tune-Up',3000,'60-120 min, full service, adjustments and cleaning','service',0,0],
+  ['Full Service Packages','Standard Tune-Up',3000,'60-180 min, full service, adjustments and cleaning','service',0,0],
   ['Full Service Packages','Full Overhaul',3950,'2.5-4 hrs, deep clean, polish and detailed inspection','service',0,0],
   ['Full Service Packages','Pre-Race Safety Check',1000,'20-30 min, safety check before race day','service',0,0],
 
@@ -48,7 +48,8 @@ const CATALOG = [
   ['Wheels','Wheel Truing (Major)',699,'15-45 min','service',0,0],
   ['Wheels','Spoke Replacement (Per Spoke)',199,'20-30 min','service',0,0],
   ['Wheels','Full Wheel Build (Labour)',1500,'90-120 min','service',0,0],
-  ['Wheels','Rear Freehub Bearing Service (Per Wheel)',750,'30-40 min','service',0,0],
+  ['Wheels','Shimano Rear Freehub Service (Per Wheel)',750,'30-40 min','service',0,0],
+  ['Wheels','Shimano Rear Freehub Service (Per Wheel)',750,'30-40 min','service',0,0],
 
   ['Suspension (MTB)','Basic Fork Service (Lowers)',1500,'30-45 min','service',0,0],
   ['Suspension (MTB)','Full Fork Service (Seals and Oil)',3000,'90-120 min','service',0,0],
