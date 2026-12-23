@@ -49,7 +49,12 @@ const CATALOG = [
   ['Wheels','Spoke Replacement (Per Spoke)',199,'20-30 min','service',0,0],
   ['Wheels','Full Wheel Build (Labour)',1500,'90-120 min','service',0,0],
   ['Wheels','Shimano Rear Freehub Service (Per Wheel)',750,'30-40 min','service',0,0],
-  ['Wheels','Shimano Rear Freehub Service (Per Wheel)',750,'30-40 min','service',0,0],
+  ['Wheels','Sealed bearing Rear hub Service (Per Wheel)',450,'30-40 min','service',0,0], 
+// note line 52 on the main website.
+
+
+
+
 
   ['Suspension (MTB)','Basic Fork Service (Lowers)',1500,'30-45 min','service',0,0],
   ['Suspension (MTB)','Full Fork Service (Seals and Oil)',3000,'90-120 min','service',0,0],
