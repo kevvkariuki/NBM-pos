@@ -17,6 +17,7 @@
   <link rel="apple-touch-icon" href="icon.svg" />
   <link rel="stylesheet" href="styles.css" />
   <style>
+    
     /* THEMED FULL-SCREEN LOGIN - phone + PC */
     .login-screen{position:fixed;inset:0;z-index:9999;background:#09101e;display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box}
     .login-screen .login-card{width:100%;max-width:420px;background:#fff;border-radius:20px;padding:28px 24px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.35);box-sizing:border-box}
@@ -32,8 +33,48 @@
     body.locked header, body.locked nav.tabs, body.locked main{display:none !important}
     body:not(.locked) .login-screen{display:none !important}
     @media (max-width:480px){ .login-screen{padding:12px} .login-card{padding:22px 18px;border-radius:16px} .login-card h1{font-size:22px} }
-  </style>
+ /* ONLY CHANGE: small service cards on phones */
+@media (max-width: 700px) {
+  html, body, main { width: 100% !important; max-width: 100% !important; overflow-x: hidden !important; }
+
+  /* force 2 small cards per row, no matter what the class is called */
+  [class*="grid"],
+  [class*="list"] {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    gap: 8px !important;
+    padding: 8px !important;
+  }
+
+  [class*="card"],
+  [class*="item"],
+  [class*="product"],
+  [class*="service"] {
+    min-width: 0 !important;
+    padding: 10px 8px !important;
+    border-radius: 12px !important;
+  }
+
+  [class*="card"] h3, [class*="item"] h3,
+  [class*="product"] h3, [class*="service"] h3,
+  [class*="card"] h2, [class*="item"] h2 {
+    font-size: 13px !important;
+    line-height: 1.25 !important;
+  }
+
+  [class*="card"] p, [class*="item"] p,
+  [class*="product"] p, [class*="service"] p {
+    font-size: 11px !important;
+    line-height: 1.35 !important;
+  }
+}
+ </style>
 </head>
+<link rel="manifest" href="manifest.json">
+<meta name="【entity-apple¦canonical_name=Apple】-mobile-web-app-capable" content="yes">
+<meta name="【entity-apple¦canonical_name=Apple】-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="【entity-apple¦canonical_name=Apple】-mobile-web-app-title" content="NBM POS">
+<link rel="apple-touch-icon" href="icon-192.png">
 <style>
 /* ===== NBM MOBILE POLISH - iPhone ===== */
 @media (max-width: 768px){
@@ -265,6 +306,17 @@
 
   <div id="toast" class="toast hidden"></div>
   <div id="printArea"></div>
-  <script src="app.js"></script>
+  <script src="app.js">
+function showInstall(){
+  var d = document.createElement('div');
+  d.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:10000;display:flex;align-items:flex-end;justify-content:center;padding:16px';
+  d.innerHTML = '<div style="background:#fff;width:100%;max-width:420px;border-radius:18px;padding:20px;text-align:left;font-family:system-ui">'
+    + '<h3 style="margin:0">Install NBM POS on iPhone</h3>'
+    + '<p style="font-size:15px;line-height:1.6">1. Tap the <b>Share</b> button at the bottom of Safari ⬆️<br>2. Scroll down and tap <b>Add to Home Screen</b><br>3. Tap <b>Add</b> at the top right</p>'
+    + '<button onclick="this.parentElement.parentElement.remove()" style="width:100%;padding:13px;border:0;border-radius:12px;background:#f97316;color:#fff;font-weight:700;font-size:16px">Got it</button></div>';
+  d.onclick = function(e){ if(e.target===d) d.remove(); };
+  document.body.appendChild(d);
+}</script>
+<button id="installBtn" onclick="showInstall()" style="position:fixed;bottom:16px;left:16px;right:16px;z-index:9999;background:#f97316;color:#fff;border:0;border-radius:999px;padding:15px;font-size:16px;font-weight:800;box-shadow:0 8px 20px rgba(0,0,0,.25)">📲 Install App on iPhone</button>
 </body>
 </html>
