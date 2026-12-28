@@ -2,7 +2,7 @@
 // SQL to run once in Supabase (Run without RLS):
 // create table if not exists nbm_store (key text primary key, data jsonb not null, updated_at timestamptz default now());
 const SUPABASE_URL = "https://fmrdxsndkfnflsbzykhf.supabase.co";
-const SUPABASE_KEY = "sb_publishable_PASTE_YOUR_FULL_KEY_HERE";
+const SUPABASE_KEY = "sb_publishable_VKUVHovW0oJoaNpVyaeLDw_be7QqqUZ";
 const SB_HEADERS = {
   "apikey": SUPABASE_KEY,
   "Authorization": "Bearer " + SUPABASE_KEY,
@@ -24,6 +24,7 @@ async function cloudSet(key, data){
     });
   }catch(e){}
 }
+let cloudReady = false;
 let cloudSyncing = false;
 async function syncFromCloud(){
   if(!SUPABASE_KEY || SUPABASE_KEY.includes("PASTE_YOUR")) return;
@@ -34,10 +35,10 @@ async function syncFromCloud(){
     ]);
     let changed = false;
     if(cSettings && typeof cSettings === 'object'){ settings = { ...DEFAULT_SETTINGS, ...cSettings }; changed = true; }
-    if(Array.isArray(cItems) && cItems.length){ items = cItems; changed = true; }
-    if(Array.isArray(cSales)){ sales = cSales; changed = true; }
-    if(Array.isArray(cUsers) && cUsers.length){ users = cUsers; changed = true; }
-    if(Array.isArray(cHeld)){ heldSales = cHeld; changed = true; }
+    if(Array.isArray(cItems) && cItems.length >= items.length){ items = cItems; changed = true; }
+    if(Array.isArray(cSales) && cSales.length >= sales.length){ sales = cSales; changed = true; }
+    if(Array.isArray(cUsers) && cUsers.length >= users.length){ users = cUsers; changed = true; }
+    if(Array.isArray(cHeld) && cHeld.length >= heldSales.length){ heldSales = cHeld; changed = true; }
     if(changed){
       save('nbm_pos_settings_v1', settings);
       save('nbm_pos_items_v1', items);
@@ -48,8 +49,11 @@ async function syncFromCloud(){
     }
   }catch(e){}
   cloudSyncing = false;
+  cloudReady = true;
+  syncToCloud();
 }
 function syncToCloud(){
+  if(!cloudReady) return;
   if(!SUPABASE_KEY || SUPABASE_KEY.includes("PASTE_YOUR")) return;
   cloudSet('settings', settings);
   cloudSet('items', items);
@@ -57,7 +61,6 @@ function syncToCloud(){
   cloudSet('users', users);
   cloudSet('held', heldSales);
 }
-// Refresh from cloud every 15 seconds so other devices appear automatically
 setInterval(syncFromCloud, 15000);
 // ===== END CLOUD SYNC =====
 
