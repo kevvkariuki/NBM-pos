@@ -28,6 +28,64 @@
     @media (max-width:480px){ .login-screen{padding:12px} .login-card{padding:22px 18px;border-radius:16px} .login-card h1{font-size:22px} }
   </style>
 </head>
+<style>
+/* ===== NBM MOBILE POLISH - iPhone ===== */
+@media (max-width: 768px){
+  /* Header - stop overlap */
+  header, .topbar, .header{
+    flex-wrap: wrap !important;
+    padding: 12px 12px 8px !important;
+    gap: 8px !important;
+  }
+  #businessName, .brand h1{ font-size: 20px !important; line-height: 1.1 !important; }
+  #businessSlogan, .brand p{ font-size: 12px !important; }
+  #loggedInLabel{ width: 100% !important; font-size: 11px !important; order: 10; }
+  #logoutBtn, #editModeBtn{ font-size: 13px !important; padding: 8px 10px !important; white-space: nowrap; }
+
+  /* Tabs - scroll sideways, never cut off */
+  .tabs, nav.tabs, .tab-bar{
+    display: flex !important;
+    overflow-x: auto !important;
+    gap: 8px !important;
+    padding: 8px 12px !important;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .tabs::-webkit-scrollbar{ display: none; }
+  .tab{ flex: 0 0 auto !important; font-size: 14px !important; padding: 10px 14px !important; }
+
+  /* Search + filters full width */
+  #searchInput, #typeFilter, input[type="search"]{ width: 100% !important; font-size: 16px !important; }
+  #categoryChips{ overflow-x: auto !important; flex-wrap: nowrap !important; padding-bottom: 6px; }
+  .chip{ flex: 0 0 auto !important; }
+
+  /* Products - 1 clean card per row, nothing cut off */
+  #productGrid, .product-grid{
+    grid-template-columns: 1fr !important;
+    gap: 12px !important;
+    padding: 0 12px !important;
+  }
+  .product{
+    width: 100% !important;
+    text-align: left !important;
+    padding: 16px !important;
+    border-radius: 16px !important;
+    box-shadow: 0 2px 10px rgba(0,0,0,.07) !important;
+  }
+  .product strong{ font-size: 19px !important; }
+  .product .note{ white-space: normal !important; overflow: visible !important; display: block; font-size: 13px !important; color: #666; line-height: 1.4; }
+  .product .price{ font-size: 19px !important; margin-top: 6px !important; display: block; }
+
+  /* Bottom sale button - always visible, thumb friendly */
+  #mobileCartBtn{
+    position: fixed !important; bottom: 12px !important; left: 12px !important; right: 12px !important;
+    width: auto !important; z-index: 100;
+    border-radius: 999px !important; padding: 16px !important; font-size: 17px !important;
+    box-shadow: 0 8px 20px rgba(0,0,0,.2) !important;
+  }
+  body{ padding-bottom: 80px !important; }
+}
+</style>
 <body>
   <!-- THEMED FULL-SCREEN LOGIN -->
   <div id="loginModal" class="login-screen" role="dialog" aria-modal="true">
