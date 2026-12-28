@@ -1,3 +1,66 @@
+// ===== NBM POS - CLOUD SYNC (SUPABASE) =====
+// SQL to run once in Supabase (Run without RLS):
+// create table if not exists nbm_store (key text primary key, data jsonb not null, updated_at timestamptz default now());
+const SUPABASE_URL = "https://fmrdxsndkfnflsbzykhf.supabase.co";
+const SUPABASE_KEY = "sb_publishable_PASTE_YOUR_FULL_KEY_HERE";
+const SB_HEADERS = {
+  "apikey": SUPABASE_KEY,
+  "Authorization": "Bearer " + SUPABASE_KEY,
+  "Content-Type": "application/json",
+  "Prefer": "return=representation,resolution=merge-duplicates"
+};
+async function cloudGet(key){
+  try{
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/nbm_store?key=eq.${key}&select=data`, { headers: { apikey: SUPABASE_KEY, Authorization: "Bearer " + SUPABASE_KEY } });
+    const json = await res.json();
+    return json && json[0] ? json[0].data : null;
+  }catch(e){ return null; }
+}
+async function cloudSet(key, data){
+  try{
+    await fetch(`${SUPABASE_URL}/rest/v1/nbm_store?on_conflict=key`, {
+      method: "POST", headers: SB_HEADERS,
+      body: JSON.stringify({ key: key, data: data, updated_at: new Date().toISOString() })
+    });
+  }catch(e){}
+}
+let cloudSyncing = false;
+async function syncFromCloud(){
+  if(!SUPABASE_KEY || SUPABASE_KEY.includes("PASTE_YOUR")) return;
+  if(cloudSyncing) return; cloudSyncing = true;
+  try{
+    const [cSettings, cItems, cSales, cUsers, cHeld] = await Promise.all([
+      cloudGet('settings'), cloudGet('items'), cloudGet('sales'), cloudGet('users'), cloudGet('held')
+    ]);
+    let changed = false;
+    if(cSettings && typeof cSettings === 'object'){ settings = { ...DEFAULT_SETTINGS, ...cSettings }; changed = true; }
+    if(Array.isArray(cItems) && cItems.length){ items = cItems; changed = true; }
+    if(Array.isArray(cSales)){ sales = cSales; changed = true; }
+    if(Array.isArray(cUsers) && cUsers.length){ users = cUsers; changed = true; }
+    if(Array.isArray(cHeld)){ heldSales = cHeld; changed = true; }
+    if(changed){
+      save('nbm_pos_settings_v1', settings);
+      save('nbm_pos_items_v1', items);
+      save('nbm_pos_sales_v1', sales);
+      save('nbm_pos_users_v1', users);
+      save('nbm_pos_held_v1', heldSales);
+      renderAll();
+    }
+  }catch(e){}
+  cloudSyncing = false;
+}
+function syncToCloud(){
+  if(!SUPABASE_KEY || SUPABASE_KEY.includes("PASTE_YOUR")) return;
+  cloudSet('settings', settings);
+  cloudSet('items', items);
+  cloudSet('sales', sales);
+  cloudSet('users', users);
+  cloudSet('held', heldSales);
+}
+// Refresh from cloud every 15 seconds so other devices appear automatically
+setInterval(syncFromCloud, 15000);
+// ===== END CLOUD SYNC =====
+
 const $ = (s, el=document) => el.querySelector(s);
 const $$ = (s, el=document) => [...el.querySelectorAll(s)];
 const money = n => 'KSh ' + Number(n || 0).toLocaleString('en-KE', {maximumFractionDigits: Number(n) % 1 ? 2 : 0});
@@ -107,6 +170,7 @@ function persistAll(){
   save('nbm_pos_held_v1', heldSales);
   save('nbm_pos_users_v1', users);
   saveDraft();
+  syncToCloud();
 }
 function saveDraft(){
   save('nbm_pos_draft_v1', {
@@ -416,6 +480,7 @@ if(draft.customer){ $('#customerName').value = draft.customer.name || ''; $('#cu
 persistAll();
 requireLogin();
 renderAll();
+syncFromCloud();
 
 $('#peopleForm').addEventListener('submit', e => {
   e.preventDefault();
