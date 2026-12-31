@@ -1,6 +1,5 @@
 <!doctype html>
 <html lang="en">
-
 <head>
   <link rel="manifest" href="/manifest.json">
   <meta name="theme-color" content="#0a1a2f">
@@ -18,314 +17,56 @@
   <link rel="apple-touch-icon" href="icon.svg" />
   <link rel="stylesheet" href="styles.css" />
   <style>
-    /* Hide bottom Install button */
-    #mobileCartBtn,
-    .install-banner,
-    #installBanner {
-      display: none !important;
-    }
-
-    /* Show top Install button next to Edit Items / Prices */
-    #installBtnTop {
-      display: inline-flex !important;
-    }
-
-    /* THEMED FULL-SCREEN LOGIN - phone + PC */
-    .login-screen {
-      position: fixed;
-      inset: 0;
-      z-index: 9999;
-      background: #09101e;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      box-sizing: border-box
-    }
-
-    .login-screen .login-card {
-      width: 100%;
-      max-width: 420px;
-      background: #fff;
-      border-radius: 20px;
-      padding: 28px 24px;
-      text-align: center;
-      box-shadow: 0 20px 60px rgba(0, 0, 0, .35);
-      box-sizing: border-box
-    }
-
-    .login-logo {
-      width: 64px;
-      height: 64px;
-      margin: 0 auto 12px;
-      background: #f97316;
-      border-radius: 18px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 32px
-    }
-
-    .login-card h1 {
-      font-size: 26px;
-      margin: 0;
-      color: #09101e
-    }
-
-    .login-slogan {
-      color: #f97316;
-      font-weight: 700;
-      margin: 4px 0 16px
-    }
-
-    .login-card h2 {
-      margin: 0 0 12px;
-      font-size: 20px
-    }
-
-    .login-card form {
-      text-align: left;
-      display: flex;
-      flex-direction: column;
-      gap: 12px
-    }
-
-    .login-card label {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      font-weight: 700
-    }
-
-    .login-card input {
-      width: 100%;
-      padding: 14px;
-      font-size: 16px;
-      border: 1px solid #ddd;
-      border-radius: 12px;
-      box-sizing: border-box
-    }
-
-    .login-card .hint {
-      font-size: 13px;
-      color: #666;
-      margin: 0
-    }
-
-    /* Hide whole POS until login - nothing of the website shows behind */
-    body.locked header,
-    body.locked nav.tabs,
-    body.locked main {
-      display: none !important
-    }
-
-    body:not(.locked) .login-screen {
-      display: none !important
-    }
-
-    @media (max-width:480px) {
-      .login-screen {
-        padding: 12px
-      }
-
-      .login-card {
-        padding: 22px 18px;
-        border-radius: 16px
-      }
-
-      .login-card h1 {
-        font-size: 22px
-      }
-    }
-
-    /* ONLY CHANGE: small service cards on phones */
+    .login-screen { position: fixed; inset: 0; z-index: 9999; background: #09101e; display: flex; align-items: center; justify-content: center; padding: 16px; box-sizing: border-box }
+    .login-screen .login-card { width: 100%; max-width: 420px; background: #fff; border-radius: 20px; padding: 28px 24px; text-align: center; box-shadow: 0 20px 60px rgba(0,0,0,.35); box-sizing: border-box }
+    .login-logo { width: 64px; height: 64px; margin: 0 auto 12px; background: #f97316; border-radius: 18px; display: flex; align-items: center; justify-content: center; font-size: 32px }
+    .login-card h1 { font-size: 26px; margin: 0; color: #09101e }
+    .login-slogan { color: #f97316; font-weight: 700; margin: 4px 0 16px }
+    .login-card h2 { margin: 0 0 12px; font-size: 20px }
+    .login-card form { text-align: left; display: flex; flex-direction: column; gap: 12px }
+    .login-card label { display: flex; flex-direction: column; gap: 6px; font-weight: 700 }
+    .login-card input { width: 100%; padding: 14px; font-size: 16px; border: 1px solid #ddd; border-radius: 12px; box-sizing: border-box }
+    .login-card .hint { font-size: 13px; color: #666; margin: 0 }
+    body.locked header, body.locked nav.tabs, body.locked main { display: none !important }
+    body:not(.locked) .login-screen { display: none !important }
+    @media (max-width:480px) { .login-screen { padding: 12px } .login-card { padding: 22px 18px; border-radius: 16px } .login-card h1 { font-size: 22px } }
     @media (max-width: 700px) {
-
-      html,
-      body,
-      main {
-        width: 100% !important;
-        max-width: 100% !important;
-        overflow-x: hidden !important;
-      }
-
-      /* force 2 small cards per row, no matter what the class is called */
-      [class*="grid"],
-      [class*="list"] {
-        display: grid !important;
-        grid-template-columns: 1fr 1fr !important;
-        gap: 8px !important;
-        padding: 8px !important;
-      }
-
-      [class*="card"],
-      [class*="item"],
-      [class*="product"],
-      [class*="service"] {
-        min-width: 0 !important;
-        padding: 10px 8px !important;
-        border-radius: 12px !important;
-      }
-
-      [class*="card"] h3,
-      [class*="item"] h3,
-      [class*="product"] h3,
-      [class*="service"] h3,
-      [class*="card"] h2,
-      [class*="item"] h2 {
-        font-size: 13px !important;
-        line-height: 1.25 !important;
-      }
-
-      [class*="card"] p,
-      [class*="item"] p,
-      [class*="product"] p,
-      [class*="service"] p {
-        font-size: 11px !important;
-        line-height: 1.35 !important;
-      }
+      html, body, main { width: 100% !important; max-width: 100% !important; overflow-x: hidden !important; }
+      [class*="grid"], [class*="list"] { display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 8px !important; padding: 8px !important; }
+      [class*="card"], [class*="item"], [class*="product"], [class*="service"] { min-width: 0 !important; padding: 10px 8px !important; border-radius: 12px !important; }
+      [class*="card"] h3, [class*="item"] h3, [class*="product"] h3, [class*="service"] h3, [class*="card"] h2, [class*="item"] h2 { font-size: 13px !important; line-height: 1.25 !important; }
+      [class*="card"] p, [class*="item"] p, [class*="product"] p, [class*="service"] p { font-size: 11px !important; line-height: 1.35 !important; }
     }
+    
   </style>
 </head>
 <link rel="manifest" href="manifest.json">
-<meta name="【entity-apple¦canonical_name=Apple】-mobile-web-app-capable" content="yes">
-<meta name="【entity-apple¦canonical_name=Apple】-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="【entity-apple¦canonical_name=Apple】-mobile-web-app-title" content="NBM POS">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="NBM POS">
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
-  /* ===== NBM MOBILE POLISH - iPhone ===== */
   @media (max-width: 768px) {
-
-    /* Header - stop overlap */
-    header,
-    .topbar,
-    .header {
-      flex-wrap: wrap !important;
-      padding: 12px 12px 8px !important;
-      gap: 8px !important;
-    }
-
-    #businessName,
-    .brand h1 {
-      font-size: 20px !important;
-      line-height: 1.1 !important;
-    }
-
-    #businessSlogan,
-    .brand p {
-      font-size: 12px !important;
-    }
-
-    #loggedInLabel {
-      width: 100% !important;
-      font-size: 11px !important;
-      order: 10;
-    }
-
-    #logoutBtn,
-    #editModeBtn {
-      font-size: 13px !important;
-      padding: 8px 10px !important;
-      white-space: nowrap;
-    }
-
-    /* Tabs - scroll sideways, never cut off */
-    .tabs,
-    nav.tabs,
-    .tab-bar {
-      display: flex !important;
-      overflow-x: auto !important;
-      gap: 8px !important;
-      padding: 8px 12px !important;
-      scrollbar-width: none;
-      -webkit-overflow-scrolling: touch;
-    }
-
-    .tabs::-webkit-scrollbar {
-      display: none;
-    }
-
-    .tab {
-      flex: 0 0 auto !important;
-      font-size: 14px !important;
-      padding: 10px 14px !important;
-    }
-
-    /* Search + filters full width */
-    #searchInput,
-    #typeFilter,
-    input[type="search"] {
-      width: 100% !important;
-      font-size: 16px !important;
-    }
-
-    #categoryChips {
-      overflow-x: auto !important;
-      flex-wrap: nowrap !important;
-      padding-bottom: 6px;
-    }
-
-    .chip {
-      flex: 0 0 auto !important;
-    }
-
-    /* Products - 1 clean card per row, nothing cut off */
-    #productGrid,
-    .product-grid {
-      grid-template-columns: 1fr !important;
-      gap: 12px !important;
-      padding: 0 12px !important;
-    }
-
-    .product {
-      width: 100% !important;
-      text-align: left !important;
-      padding: 16px !important;
-      border-radius: 16px !important;
-      box-shadow: 0 2px 10px rgba(0, 0, 0, .07) !important;
-    }
-
-    .product strong {
-      font-size: 19px !important;
-    }
-
-    .product .note {
-      white-space: normal !important;
-      overflow: visible !important;
-      display: block;
-      font-size: 13px !important;
-      color: #666;
-      line-height: 1.4;
-    }
-
-    .product .price {
-      font-size: 19px !important;
-      margin-top: 6px !important;
-      display: block;
-    }
-
-    /* Bottom sale button - always visible, thumb friendly */
-    #mobileCartBtn {
-      position: fixed !important;
-      bottom: 12px !important;
-      left: 12px !important;
-      right: 12px !important;
-      width: auto !important;
-      z-index: 100;
-      border-radius: 999px !important;
-      padding: 16px !important;
-      font-size: 17px !important;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, .2) !important;
-    }
-
-    body {
-      padding-bottom: 80px !important;
-    }
+    header, .topbar, .header { flex-wrap: wrap !important; padding: 12px 12px 8px !important; gap: 8px !important; }
+    #businessName, .brand h1 { font-size: 20px !important; line-height: 1.1 !important; }
+    #businessSlogan, .brand p { font-size: 12px !important; }
+    #loggedInLabel { width: 100% !important; font-size: 11px !important; order: 10; }
+    #logoutBtn, #editModeBtn { font-size: 13px !important; padding: 8px 10px !important; white-space: nowrap; }
+    .tabs, nav.tabs, .tab-bar { display: flex !important; overflow-x: auto !important; gap: 8px !important; padding: 8px 12px !important; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab { flex: 0 0 auto !important; font-size: 14px !important; padding: 10px 14px !important; }
+    #searchInput, #typeFilter, input[type="search"] { width: 100% !important; font-size: 16px !important; }
+    #categoryChips { overflow-x: auto !important; flex-wrap: nowrap !important; padding-bottom: 6px; }
+    .chip { flex: 0 0 auto !important; }
+    #productGrid, .product-grid { grid-template-columns: 1fr !important; gap: 12px !important; padding: 0 12px !important; }
+    .product { width: 100% !important; text-align: left !important; padding: 16px !important; border-radius: 16px !important; box-shadow: 0 2px 10px rgba(0,0,0,.07) !important; }
+    .product strong { font-size: 19px !important; }
+    .product .note { white-space: normal !important; overflow: visible !important; display: block; font-size: 13px !important; color: #666; line-height: 1.4; }
+    .product .price { font-size: 19px !important; margin-top: 6px !important; display: block; }
+    body { padding-bottom: 90px !important; }
   }
 </style>
-
 <body>
-  <!-- THEMED FULL-SCREEN LOGIN -->
   <div id="loginModal" class="login-screen" role="dialog" aria-modal="true">
     <div class="login-card">
       <div class="login-logo">⚙</div>
@@ -333,23 +74,16 @@
       <p class="login-slogan">Every Pedal Counts.</p>
       <h2>POS Login</h2>
       <form id="loginForm">
-        <label>Email<input id="loginEmail" type="email" placeholder="e.g. kevin@gmail.com" required
-            autocomplete="email" /></label>
-        <label>PIN<input id="loginPin" type="password" inputmode="numeric" placeholder="PIN" required
-            autocomplete="current-password" /></label>
-        <!-- <p class="hint">Admin to start: nairobibikemedic@gmail.com / PIN 1234</p> -->
+        <label>Email<input id="loginEmail" type="email" placeholder="e.g. kevin@gmail.com" required autocomplete="email" /></label>
+        <label>PIN<input id="loginPin" type="password" inputmode="numeric" placeholder="PIN" required autocomplete="current-password" /></label>
         <button class="btn orange big" type="submit">Log In</button>
       </form>
     </div>
   </div>
-
   <header class="topbar">
     <div class="brand">
       <div class="logo" aria-hidden="true">⚙</div>
-      <div>
-        <h1 id="businessName">Nairobi Bike Medic</h1>
-        <p><span id="businessSlogan">Every Pedal Counts.</span> <span class="dot">•</span> POS</p>
-      </div>
+      <div><h1 id="businessName">Nairobi Bike Medic</h1><p><span id="businessSlogan">Every Pedal Counts.</span> <span class="dot">•</span> POS</p></div>
     </div>
     <div class="top-actions">
       <span id="todayLabel" class="today"></span>
@@ -358,41 +92,28 @@
       <button id="editModeBtn" class="btn orange" type="button">Edit Items / Prices</button>
     </div>
   </header>
-
   <nav class="tabs" aria-label="Main">
     <button class="tab active" data-view="pos" type="button">🧾 POS</button>
     <button class="tab" data-view="sales" type="button">📚 Sales</button>
     <button class="tab" data-view="items" type="button">✏ Items</button>
-    <br><button class="tab" data-view="reports" type="button">📊 Reports</button>
+    <button class="tab" data-view="reports" type="button">📊 Reports</button>
     <button class="tab" data-view="Staff" type="button">👥 Staff</button>
     <button class="tab" data-view="settings" type="button">⚙ Settings</button>
   </nav>
-
   <main>
     <section id="view-pos" class="view active">
       <div class="pos-layout">
         <div class="catalog card">
           <div class="toolbar">
-            <label class="search"><span>🔎</span><input id="searchInput" type="search"
-                placeholder="Search service, part, brake, tube..." autocomplete="off" /></label>
-            <select id="typeFilter" aria-label="Filter by type">
-              <option value="all">All types</option>
-              <option value="service">Services</option>
-              <option value="part">Parts</option>
-              <option value="transport">Transport</option>
-            </select>
+            <label class="search"><span>🔎</span><input id="searchInput" type="search" placeholder="Search service, part, brake, tube..." autocomplete="off" /></label>
+            <select id="typeFilter" aria-label="Filter by type"><option value="all">All types</option><option value="service">Services</option><option value="part">Parts</option><option value="transport">Transport</option></select>
           </div>
           <div id="categoryChips" class="chips"></div>
           <div id="productGrid" class="product-grid"></div>
           <p id="emptyProducts" class="empty hidden">No items found. Add one in Items.</p>
         </div>
         <aside class="cart card" id="cartPanel">
-          <div class="cart-head">
-            <div>
-              <h2>Current Sale</h2>
-              <p id="cartCount">0 items</p>
-            </div><button id="clearCartBtn" class="btn small ghost" type="button">Clear</button>
-          </div>
+          <div class="cart-head"><div><h2>Current Sale</h2><p id="cartCount">0 items</p></div><button id="clearCartBtn" class="btn small ghost" type="button">Clear</button></div>
           <div class="customer-grid">
             <input id="customerName" placeholder="Customer name" autocomplete="name" />
             <input id="customerPhone" placeholder="Phone e.g. 0712..." inputmode="tel" autocomplete="tel" />
@@ -401,33 +122,17 @@
           </div>
           <div id="cartItems" class="cart-items"></div>
           <p id="emptyCart" class="empty">Tap a service or part to add it here.</p>
-          <details class="custom-box">
-            <summary>+ Add custom item / part</summary>
-            <div class="custom-grid"><input id="customName" placeholder="Item name" /><input id="customPrice"
-                type="number" min="0" step="1" placeholder="Price KSh" inputmode="decimal" /><button id="addCustomBtn"
-                class="btn navy" type="button">Add</button></div>
-          </details>
+          <details class="custom-box"><summary>+ Add custom item / part</summary><div class="custom-grid"><input id="customName" placeholder="Item name" /><input id="customPrice" type="number" min="0" step="1" placeholder="Price KSh" inputmode="decimal" /><button id="addCustomBtn" class="btn navy" type="button">Add</button></div></details>
           <div class="totals">
-            <label>Discount<span class="discount-row"><input id="discountValue" type="number" min="0" step="1" value="0"
-                  inputmode="decimal" /><select id="discountType">
-                  <option value="amount">KSh</option>
-                  <option value="percent">%</option>
-                </select></span></label>
+            <label>Discount<span class="discount-row"><input id="discountValue" type="number" min="0" step="1" value="0" inputmode="decimal" /><select id="discountType"><option value="amount">KSh</option><option value="percent">%</option></select></span></label>
             <div class="total-row"><span>Subtotal</span><strong id="subtotalEl">KSh 0</strong></div>
             <div class="total-row"><span>Discount</span><strong id="discountEl">- KSh 0</strong></div>
             <div class="total-row" id="taxRow"><span>Tax</span><strong id="taxEl">KSh 0</strong></div>
             <div class="grand-row"><span>Total</span><strong id="grandTotalEl">KSh 0</strong></div>
           </div>
           <div class="payment-grid">
-            <label>Payment<select id="paymentMethod">
-                <option>M-Pesa</option>
-                <option>Cash</option>
-                <option>Card</option>
-                <option>Bank Transfer</option>
-                <option>Credit / Balance</option>
-              </select></label>
-            <label>Amount paid<input id="amountPaid" type="number" min="0" step="1" placeholder="0"
-                inputmode="decimal" /></label>
+            <label>Payment<select id="paymentMethod"><option>M-Pesa</option><option>Cash</option><option>Card</option><option>Bank Transfer</option><option>Credit / Balance</option></select></label>
+            <label>Amount paid<input id="amountPaid" type="number" min="0" step="1" placeholder="0" inputmode="decimal" /></label>
             <label class="wide">M-Pesa code / note<input id="paymentNote" placeholder="e.g. QK12ABC345" /></label>
           </div>
           <div class="change-row"><span>Change / Balance</span><strong id="changeEl">KSh 0</strong></div>
@@ -436,171 +141,75 @@
           <div id="heldSales" class="held-sales"></div>
         </aside>
       </div>
-      <button id="mobileCartBtn" class="mobile-cart-btn" type="button">View Sale • KSh 0</button>
+      <!-- VIEW CART BUTTON - FIXED -->
+      <button id="mobileCartBtn" class="mobile-cart-btn" type="button">🛒 <span class="cart-main" id="cartFloatMain">View Cart • 0 items • KSh 0</span><small id="cartFloatNames">No items yet</small></button>
     </section>
-
     <section id="view-sales" class="view">
-      <div class="section-head">
-        <div>
-          <h2>Sales History</h2>
-          <p>Search, reopen receipts, export records.</p>
-        </div>
-        <div class="head-actions"><input id="salesSearch" type="search"
-            placeholder="Search customer, phone, receipt..." /><button id="exportCsvBtn" class="btn navy"
-            type="button">Export CSV</button></div>
-      </div>
-      <div class="stats-grid" id="salesStats"></div>
-      <div id="salesList" class="sales-list"></div>
+      <div class="section-head"><div><h2>Sales History</h2><p>Search, reopen receipts, export records.</p></div><div class="head-actions"><input id="salesSearch" type="search" placeholder="Search customer, phone, receipt..." /><button id="exportCsvBtn" class="btn navy" type="button">Export CSV</button></div></div>
+      <div class="stats-grid" id="salesStats"></div><div id="salesList" class="sales-list"></div>
     </section>
-
     <section id="view-items" class="view">
-      <div class="section-head">
-        <div>
-          <h2>Items, Services &amp; Prices</h2>
-          <p>Edit on site. Changes save on this device and appear in POS immediately.</p>
-        </div><button id="newItemBtn" class="btn orange" type="button">+ Add Item</button>
-      </div>
-      <form id="itemForm" class="card item-form hidden">
-        <h3 id="itemFormTitle">Add Item</h3>
-        <input type="hidden" id="itemId" />
-        <label>Name<input id="itemName" required placeholder="e.g. Brake pad replacement" /></label>
-        <label>Category<input id="itemCategory" required list="categoryList" placeholder="e.g. Brakes" /></label>
-        <datalist id="categoryList"></datalist>
-        <label>Type<select id="itemType">
-            <option value="service">Service</option>
-            <option value="part">Part / Product</option>
-            <option value="transport">Transport</option>
-          </select></label>
-        <label>Selling price KSh<input id="itemPrice" type="number" min="0" step="1" required
-            inputmode="decimal" /></label>
-        <label>Cost price KSh<input id="itemCost" type="number" min="0" step="1" value="0"
-            inputmode="decimal" /></label>
-        <label>Stock qty<input id="itemStock" type="number" step="1" value="0" inputmode="numeric" /></label>
-        <label class="check"><input id="itemTrackStock" type="checkbox" /> Track stock</label>
-        <label class="check"><input id="itemActive" type="checkbox" checked /> Show in POS</label>
-        <label class="wide">Note / time<input id="itemNote" placeholder="e.g. 20-30 min, labour only" /></label>
-        <div class="form-actions wide"><button class="btn orange" type="submit">Save Item</button><button
-            id="cancelItemBtn" class="btn ghost" type="button">Cancel</button></div>
-      </form>
-      <div class="toolbar card slim"><label class="search"><span>🔎</span><input id="itemSearch" type="search"
-            placeholder="Search items to edit..." /></label></div>
-      <div id="itemsList" class="items-list"></div>
+      <div class="section-head"><div><h2>Items, Services &amp; Prices</h2><p>Edit on site. Changes save on this device and appear in POS immediately.</p></div><button id="newItemBtn" class="btn orange" type="button">+ Add Item</button></div>
+      <form id="itemForm" class="card item-form hidden"><h3 id="itemFormTitle">Add Item</h3><input type="hidden" id="itemId" /><label>Name<input id="itemName" required placeholder="e.g. Brake pad replacement" /></label><label>Category<input id="itemCategory" required list="categoryList" placeholder="e.g. Brakes" /></label><datalist id="categoryList"></datalist><label>Type<select id="itemType"><option value="service">Service</option><option value="part">Part / Product</option><option value="transport">Transport</option></select></label><label>Selling price KSh<input id="itemPrice" type="number" min="0" step="1" required inputmode="decimal" /></label><label>Cost price KSh<input id="itemCost" type="number" min="0" step="1" value="0" inputmode="decimal" /></label><label>Stock qty<input id="itemStock" type="number" step="1" value="0" inputmode="numeric" /></label><label class="check"><input id="itemTrackStock" type="checkbox" /> Track stock</label><label class="check"><input id="itemActive" type="checkbox" checked /> Show in POS</label><label class="wide">Note / time<input id="itemNote" placeholder="e.g. 20-30 min, labour only" /></label><div class="form-actions wide"><button class="btn orange" type="submit">Save Item</button><button id="cancelItemBtn" class="btn ghost" type="button">Cancel</button></div></form>
+      <div class="toolbar card slim"><label class="search"><span>🔎</span><input id="itemSearch" type="search" placeholder="Search items to edit..." /></label></div><div id="itemsList" class="items-list"></div>
     </section>
-
     <section id="view-reports" class="view">
-      <div class="section-head">
-        <div>
-          <h2>Reports</h2>
-          <p>Quick totals from saved sales on this device.</p>
-        </div><select id="reportRange">
-          <option value="today">Today</option>
-          <option value="week">Last 7 days</option>
-          <option value="month">Last 30 days</option>
-          <option value="all">All time</option>
-        </select>
-      </div>
+      <div class="section-head"><div><h2>Reports</h2><p>Quick totals from saved sales on this device.</p></div><select id="reportRange"><option value="today">Today</option><option value="week">Last 7 days</option><option value="month">Last 30 days</option><option value="all">All time</option></select></div>
       <div class="stats-grid" id="reportStats"></div>
-      <div class="report-grid">
-        <div class="card">
-          <h3>Payment Breakdown</h3>
-          <div id="paymentBreakdown"></div>
-        </div>
-        <div class="card">
-          <h3>Top Items</h3>
-          <div id="topItems"></div>
-        </div>
-        <div class="card">
-          <h3>Low Stock</h3>
-          <div id="lowStock"></div>
-        </div>
-      </div>
+      <div class="report-grid"><div class="card"><h3>Payment Breakdown</h3><div id="paymentBreakdown"></div></div><div class="card"><h3>Top Items</h3><div id="topItems"></div></div><div class="card"><h3>Low Stock</h3><div id="lowStock"></div></div></div>
     </section>
-
     <section id="view-people" class="view">
-      <div class="section-head">
-        <div>
-          <h2>People</h2>
-          <p>Admin adds staff who can log in with email + PIN.</p>
-        </div>
-      </div>
+      <div class="section-head"><div><h2>People</h2><p>Admin adds staff who can log in with email + PIN.</p></div></div>
       <p id="peopleNotAdmin" class="empty">Only Admin can manage people. Log in as Admin to add people.</p>
       <div id="peopleAdminOnly">
-        <form id="peopleForm" class="card item-form">
-          <h3 id="personFormTitle">Add Person</h3>
-          <input type="hidden" id="personId" />
-          <label>Full name<input id="personName" required placeholder="e.g. Kevin Kariuki" /></label>
-          <label>Email<input id="personEmail" type="email" required placeholder="e.g. staff@gmail.com" /></label>
-          <label>PIN<input id="personPin" required inputmode="numeric" maxlength="8" placeholder="e.g. 4321" /></label>
-          <label>Role<select id="personRole">
-              <option value="Cashier">Cashier</option>
-              <option value="Mechanic">Mechanic</option>
-              <option value="Admin">Admin</option>
-            </select></label>
-          <label class="check"><input id="personActive" type="checkbox" checked /> Active - can log in</label>
-          <div class="form-actions wide"><button class="btn orange" type="submit">Save Person</button><button
-              id="cancelPersonBtn" class="btn ghost" type="button">Clear</button></div>
-        </form>
+        <form id="peopleForm" class="card item-form"><h3 id="personFormTitle">Add Person</h3><input type="hidden" id="personId" /><label>Full name<input id="personName" required placeholder="e.g. Kevin Kariuki" /></label><label>Email<input id="personEmail" type="email" required placeholder="e.g. staff@gmail.com" /></label><label>PIN<input id="personPin" required inputmode="numeric" maxlength="8" placeholder="e.g. 4321" /></label><label>Role<select id="personRole"><option value="Cashier">Cashier</option><option value="Mechanic">Mechanic</option><option value="Admin">Admin</option></select></label><label class="check"><input id="personActive" type="checkbox" checked /> Active - can log in</label><div class="form-actions wide"><button class="btn orange" type="submit">Save Person</button><button id="cancelPersonBtn" class="btn ghost" type="button">Clear</button></div></form>
         <div id="peopleList" class="items-list"></div>
-    </section>div>
+      </div>
     </section>
     <section id="view-settings" class="view">
-      <div class="section-head">
-        <div>
-          <h2>Settings</h2>
-          <p>Business details shown on receipts.</p>
-        </div>
-      </div>
-      <form id="settingsForm" class="card settings-form">
-        <label>Business name<input id="setBusinessName" /></label>
-        <label>Slogan<input id="setSlogan" /></label>
-        <label>Phone / WhatsApp<input id="setPhone" /></label>
-        <label>Email<input id="setEmail" type="email" /></label>
-        <label>Base / Location<input id="setLocation" /></label>
-        <label>Tax %<input id="setTaxRate" type="number" min="0" step="0.1" /></label>
-        <label>Edit PIN<input id="setPin" inputmode="numeric" maxlength="8" /></label>
-        <label class="wide">Receipt footer<input id="setReceiptFooter" /></label>
-        <div class="form-actions wide"><button class="btn orange" type="submit">Save Settings</button></div>
-      </form>
-      <div class="card data-box">
-        <h3>Backup &amp; Restore</h3>
-        <p>Data is saved in this browser on this device. Export a backup regularly, especially before changing phones or
-          clearing browser data.</p>
-        <div class="head-actions"><button id="exportBackupBtn" class="btn navy" type="button">Export
-            Backup</button><label class="btn ghost file-btn">Import Backup<input id="importBackupInput" type="file"
-              accept="application/json" hidden /></label><button id="resetDemoBtn" class="btn danger"
-            type="button">Reset Items to Website Prices</button></div>
-      </div>
+      <div class="section-head"><div><h2>Settings</h2><p>Business details shown on receipts.</p></div></div>
+      <form id="settingsForm" class="card settings-form"><label>Business name<input id="setBusinessName" /></label><label>Slogan<input id="setSlogan" /></label><label>Phone / WhatsApp<input id="setPhone" /></label><label>Email<input id="setEmail" type="email" /></label><label>Base / Location<input id="setLocation" /></label><label>Tax %<input id="setTaxRate" type="number" min="0" step="0.1" /></label><label>Edit PIN<input id="setPin" inputmode="numeric" maxlength="8" /></label><label class="wide">Receipt footer<input id="setReceiptFooter" /></label><div class="form-actions wide"><button class="btn orange" type="submit">Save Settings</button></div></form>
+      <div class="card data-box"><h3>Backup &amp; Restore</h3><p>Data is saved in this browser on this device. Export a backup regularly, especially before changing phones or clearing browser data.</p><div class="head-actions"><button id="exportBackupBtn" class="btn navy" type="button">Export Backup</button><label class="btn ghost file-btn">Import Backup<input id="importBackupInput" type="file" accept="application/json" hidden /></label><button id="resetDemoBtn" class="btn danger" type="button">Reset Items to Website Prices</button></div></div>
     </section>
   </main>
-
-  <div id="receiptModal" class="modal hidden" role="dialog" aria-modal="true">
-    <div class="modal-card">
-      <div id="receiptContent"></div>
-      <div class="modal-actions"><button id="printReceiptBtn" class="btn navy" type="button">Print</button><button
-          id="whatsappReceiptBtn" class="btn green" type="button">WhatsApp Receipt</button><button id="copyReceiptBtn"
-          class="btn ghost" type="button">Copy</button><button id="closeReceiptBtn" class="btn orange"
-          type="button">Done</button></div>
-    </div>
-  </div>
-
-  <div id="pinModal" class="modal hidden" role="dialog" aria-modal="true">
-    <form id="pinForm" class="modal-card small">
-      <h2>Edit Mode</h2>
-      <p>Enter PIN to edit items, prices and settings.</p><input id="pinInput" type="password" inputmode="numeric"
-        autocomplete="current-password" placeholder="PIN" />
-      <p class="hint">Default PIN: 1234. Change it in Settings.</p>
-      <div class="modal-actions"><button id="cancelPinBtn" class="btn ghost" type="button">Cancel</button><button
-          class="btn orange" type="submit">Unlock</button></div>
-    </form>
-  </div>
-
+  <div id="receiptModal" class="modal hidden" role="dialog" aria-modal="true"><div class="modal-card"><div id="receiptContent"></div><div class="modal-actions"><button id="printReceiptBtn" class="btn navy" type="button">Print</button><button id="whatsappReceiptBtn" class="btn green" type="button">WhatsApp Receipt</button><button id="copyReceiptBtn" class="btn ghost" type="button">Copy</button><button id="closeReceiptBtn" class="btn orange" type="button">Done</button></div></div></div>
+  <div id="pinModal" class="modal hidden" role="dialog" aria-modal="true"><form id="pinForm" class="modal-card small"><h2>Edit Mode</h2><p>Enter PIN to edit items, prices and settings.</p><input id="pinInput" type="password" inputmode="numeric" autocomplete="current-password" placeholder="PIN" /><p class="hint">Default PIN: 1234. Change it in Settings.</p><div class="modal-actions"><button id="cancelPinBtn" class="btn ghost" type="button">Cancel</button><button class="btn orange" type="submit">Unlock</button></div></form></div>
   <div id="toast" class="toast hidden"></div>
   <div id="printArea"></div>
   <script src="app.js"></script>
   <script>
-
-    <button id="cartFloatBtn" type="button" onclick="document.getElementById('cartPanel').scrollIntoView({behavior:'smooth',block:'start'})">🛒 <span id="cartFloatMain">0 items • KSh 0</span><small id="cartFloatNames">No items yet</small></button>
+    // VIEW CART BUTTON - scroll to cart panel + keep label updated
+    (function(){
+      var btn = document.getElementById('mobileCartBtn');
+      if(!btn) return;
+      btn.addEventListener('click', function(){
+        var panel = document.getElementById('cartPanel');
+        if(panel) panel.scrollIntoView({behavior:'smooth', block:'start'});
+        if(panel){ panel.style.outline='3px solid #f97316'; setTimeout(function(){ panel.style.outline=''; }, 900); }
+      });
+      function syncCartBtn(){
+        var countEl = document.getElementById('cartCount');
+        var totalEl = document.getElementById('grandTotalEl');
+        var main = document.getElementById('cartFloatMain');
+        var names = document.getElementById('cartFloatNames');
+        if(!main) return;
+        var countText = countEl ? countEl.textContent.trim() : '0 items';
+        var totalText = totalEl ? totalEl.textContent.trim() : 'KSh 0';
+        main.textContent = 'View Cart • ' + countText + ' • ' + totalText;
+        var items = document.querySelectorAll('#cartItems .cart-item-name, #cartItems [class*="name"]');
+        if(items.length && names){
+          var list = Array.prototype.slice.call(items).map(function(n){ return n.textContent.trim(); }).filter(Boolean).slice(0,2).join(', ');
+          names.textContent = list || 'No items yet';
+        } else if(names){
+          var cartText = document.getElementById('cartItems') ? document.getElementById('cartItems').innerText.trim() : '';
+          names.textContent = cartText ? cartText.split('\n')[0].slice(0,40) : 'No items yet';
+        }
+      }
+      document.addEventListener('DOMContentLoaded', syncCartBtn);
+      new MutationObserver(syncCartBtn).observe(document.getElementById('cartItems') || document.body, {childList:true, subtree:true, characterData:true});
+      setInterval(syncCartBtn, 1000);
+      syncCartBtn();
+    })();
   </script>
 </body>
-
 </html>
