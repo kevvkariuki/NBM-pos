@@ -765,6 +765,84 @@
     setInterval(loadCustomers, 15000);
   })();
 </script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+/* SYNC EVERYTHING - SALES + ITEMS + CUSTOMERS + SETTINGS - PHONE + PC */
+(function(){
+  var SUPABASE_URL = "https://fmrdxsndkfnflsbzykhf.supabase.co";
+  var SUPABASE_KEY = "sb_publishable_VKUVHovW0oJoaNpVyaeLDw_be7QqqUZ";
+  var sb = null;
+  try{ if(window.supabase && window.supabase.createClient) sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY); }catch(e){}
+  if(!sb) return;
+
+  // All keys we sync - add any new one here, same on all devices
+  var SYNC_KEYS = ['nbm_customers','nbm_sales','nbm_items','nbm_products','nbm_settings','nbm_people','nbm_staff','nbm_held','nbm_held_sales','nbm_store'];
+  var syncing = false;
+  var timers = {};
+
+  function getVal(key){ try{ return JSON.parse(localStorage.getItem(key) || 'null'); }catch(e){ return null; } }
+
+  async function pushKey(key){
+    var val = getVal(key);
+    if(val === null) return;
+    // Find existing sync row for this key
+    var res = await sb.from('nbm_store').select('id').eq('type','sync').eq('data->>key', key).limit(1);
+    var row = res.data && res.data[0];
+    var payload = { type:'sync', data:{ key:key, value:val, updated_at: new Date().toISOString() } };
+    if(row){ await sb.from('nbm_store').update({data:payload.data}).eq('id', row.id); }
+    else { await sb.from('nbm_store').insert([payload]); }
+  }
+
+  function pushKeyDebounced(key){
+    if(timers[key]) clearTimeout(timers[key]);
+    timers[key] = setTimeout(function(){ pushKey(key); }, 800);
+  }
+
+  async function pullAll(){
+    syncing = true;
+    var res = await sb.from('nbm_store').select('*').eq('type','sync');
+    if(res.data){
+      res.data.forEach(function(r){
+        var d = r.data || {};
+        if(!d.key) return;
+        var localVal = getVal(d.key);
+        // If local is empty, take cloud. If cloud is newer, take cloud.
+        // If both exist and are different, keep the one with more items / later update
+        if(localVal === null){ localStorage.setItem(d.key, JSON.stringify(d.value)); }
+        else {
+          var localStr = JSON.stringify(localVal);
+          var cloudStr = JSON.stringify(d.value);
+          if(localStr !== cloudStr){
+            // Keep cloud as truth on first load, so phone gets PC data
+            localStorage.setItem(d.key, cloudStr);
+          }
+        }
+      });
+    }
+    syncing = false;
+    // After pull, push any local-only keys up so other devices get them
+    SYNC_KEYS.forEach(function(k){ if(getVal(k) !== null) pushKeyDebounced(k); });
+    window.dispatchEvent(new Event('nbm-sync-done'));
+  }
+
+  // Watch every localStorage save and push it to cloud
+  var origSet = localStorage.setItem.bind(localStorage);
+  localStorage.setItem = function(key, value){
+    origSet(key, value);
+    if(SYNC_KEYS.indexOf(key) !== -1 && !syncing){ pushKeyDebounced(key); }
+  };
+
+  // Also push on Complete Sale + Hold Sale, in case app.js uses other keys
+  ['completeSaleBtn','holdSaleBtn'].forEach(function(id){
+    var b = document.getElementById(id);
+    if(b) b.addEventListener('click', function(){ setTimeout(function(){ SYNC_KEYS.forEach(pushKeyDebounced); }, 600); });
+  });
+
+  // Pull on load, and pull again when you come back to the tab
+  pullAll();
+  document.addEventListener('visibilitychange', function(){ if(!document.hidden) pullAll(); });
+})();
+</script>
 </body>
 
 </html>
