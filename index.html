@@ -349,12 +349,18 @@
   <nav class="tabs" aria-label="Main">
     <button class="tab active" data-view="pos" type="button">🧾 POS</button>
     <button class="tab" data-view="sales" type="button">📚 Sales</button>
+    <button class="tab" data-view="cancelled" type="button">🚫 Cancelled</button>
     <button class="tab" data-view="items" type="button">✏ Items</button>
     <button class="tab" data-view="reports" type="button">📊 Reports</button>
     <button class="tab" data-view="Staff" type="button">👥 Staff</button>
     <button class="tab" data-view="settings" type="button">⚙ Settings</button>
   </nav>
   <main>
+    <section id="view-cancelled" class="view">
+  <div class="section-head"><div><h2>Cancelled Invoices</h2><p>Deleted + abandoned invoices. Saved here, deleted from Sales on all devices.</p></div></div>
+  <div id="cancelledStats" class="stats-grid"></div>
+  <div id="cancelledList" class="sales-list"></div>
+</section>
     <section id="view-pos" class="view active">
       <div class="pos-layout">
         <div class="catalog card">
@@ -776,7 +782,7 @@
   if(!sb) return;
 
   // All keys we sync - add any new one here, same on all devices
-  var SYNC_KEYS = ['nbm_customers','nbm_sales','nbm_items','nbm_products','nbm_settings','nbm_people','nbm_staff','nbm_held','nbm_held_sales','nbm_store'];
+ var SYNC_KEYS = ['nbm_customers','nbm_sales','nbm_items','nbm_products','nbm_settings','nbm_people','nbm_staff','nbm_held','nbm_held_sales','nbm_store','nbm_cancelled','nbm_abandoned'];
   var syncing = false;
   var timers = {};
 
@@ -841,6 +847,170 @@
   // Pull on load, and pull again when you come back to the tab
   pullAll();
   document.addEventListener('visibilitychange', function(){ if(!document.hidden) pullAll(); });
+})();
+</script>
+<script>
+/* DELETE SYNC + CANCELLED + ABANDONED - ONE SCRIPT */
+(function(){
+  var SUPABASE_URL = "https://fmrdxsndkfnflsbzykhf.supabase.co";
+  var SUPABASE_KEY = "sb_publishable_VKUVHovW0oJoaNpVyaeLDw_be7QqqUZ";
+  var sb = null;
+  try{ if(window.supabase && window.supabase.createClient) sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY); }catch(e){}
+
+  var SALES_KEYS = ['nbm_sales','nbm_store_sales','sales'];
+  var CANCEL_KEY = 'nbm_cancelled';
+  var ABANDON_KEY = 'nbm_abandoned';
+
+  function read(key){ try{ return JSON.parse(localStorage.getItem(key)||'null'); }catch(e){ return null; } }
+  function getSales(){
+    for(var i=0;i<SALES_KEYS.length;i++){
+      var v = read(SALES_KEYS[i]);
+      if(Array.isArray(v)) return { key:SALES_KEYS[i], list:v };
+      if(v && Array.isArray(v.sales)) return { key:SALES_KEYS[i], list:v.sales };
+    }
+    return { key:'nbm_sales', list:[] };
+  }
+  function getCancelled(){ var v=read(CANCEL_KEY); return Array.isArray(v)?v:[]; }
+  function getAbandoned(){ var v=read(ABANDON_KEY); return Array.isArray(v)?v:[]; }
+
+  async function pushCancelled(){
+    var list = getCancelled();
+    localStorage.setItem(CANCEL_KEY, JSON.stringify(list));
+    if(sb){
+      var res = await sb.from('nbm_store').select('id').eq('type','sync').eq('data->>key', CANCEL_KEY).limit(1);
+      var payload = { type:'sync', data:{ key:CANCEL_KEY, value:list, updated_at:new Date().toISOString() } };
+      if(res.data && res.data[0]) await sb.from('nbm_store').update({data:payload.data}).eq('id',[STRIPPED]
+      else await sb.from('nbm_store').insert([payload]);
+    }
+    renderCancelled();
+  }
+  async function pushAbandoned(){
+    var list = getAbandoned();
+    localStorage.setItem(ABANDON_KEY, JSON.stringify(list));
+    if(sb){
+      var res = await sb.from('nbm_store').select('id').eq('type','sync').eq('data->>key', ABANDON_KEY).limit(1);
+      var payload = { type:'sync', data:{ key:ABANDON_KEY, value:list, updated_at:new Date().toISOString() } };
+      if(res.data && res.data[0]) await sb.from('nbm_store').update({data:payload.data}).eq('id',[STRIPPED]
+      else await sb.from('nbm_store').insert([payload]);
+    }
+  }
+
+  function alreadyIn(list, sale){
+    var id = sale.id || sale.receipt || sale.receiptNo || sale.receiptNumber || '';
+    return list.some(function(c){ return (c.originalId||c.id||c.receipt||'') === id && id !== ''; });
+  }
+
+  function saveToCancelled(sale, reason){
+    if(!sale) return;
+    var list = getCancelled();
+    if(alreadyIn(list, sale)) return;
+    var copy = JSON.parse(JSON.stringify(sale));
+    copy.originalId = sale.id || sale.receipt || sale.receiptNo || sale.receiptNumber || ('inv-'+Date.now());
+    copy.cancelReason = reason || 'deleted';
+    copy.cancelledAt = new Date().toISOString();
+    copy.cancelledFrom = (navigator.userAgent||'').includes('Mobile') ? 'phone' : 'pc';
+    list.unshift(copy);
+    localStorage.setItem(CANCEL_KEY, JSON.stringify(list));
+    pushCancelled();
+  }
+
+  // 1. Catch Delete button BEFORE app.js deletes it
+  document.addEventListener('click', function(e){
+    var btn = e.target.closest('button');
+    if(!btn) return;
+    var txt = (btn.textContent||'').trim().toLowerCase();
+    if(txt !== 'delete') return;
+    var card = btn.closest('.sale-item, .sale-card, .sales-item, li, div');
+    var text = card ? card.textContent : '';
+    // Find the sale that matches this card - by receipt / customer / total
+    var sales = getSales().list;
+    var found = null;
+    for(var i=0;i<sales.length;i++){
+      var s = sales[i];
+      var hay = JSON.stringify(s);
+      var receipt = s.receipt || s.receiptNo || s.receiptNumber || s.id || '';
+      if(receipt && text.includes(String(receipt))) { found = s; break; }
+      var cust = s.customerName || s.customer || '';
+      if(cust && text.includes(cust)) { found = s; break; }
+    }
+    if(!found && sales.length) {
+      // Fallback: if card has an index, use it - else save card text as proof
+      found = { receipt:'unknown', customerName:'unknown', rawCard:text.slice(0,500), total:0 };
+    }
+    if(found) saveToCancelled(found, 'deleted');
+    // Let app.js do its normal delete - then our sync script will push the new sales list to all devices
+    setTimeout(function(){ pushCancelled(); }, 500);
+  }, true);
+
+  // 2. Safety net: if sales list shrinks in localStorage, whatever disappeared goes to Cancelled
+  var origSet = localStorage.setItem.bind(localStorage);
+  var lastSales = JSON.stringify(getSales().list);
+  localStorage.setItem = function(key, value){
+    try{
+      if(SALES_KEYS.indexOf(key) !== -1){
+        var oldList = JSON.parse(lastSales||'[]');
+        var newList = JSON.parse(value);
+        var newArr = Array.isArray(newList) ? newList : (newList && newList.sales ? newList.sales : []);
+        if(newArr.length < oldList.length){
+          oldList.forEach(function(oldSale){
+            var still = newArr.some(function(n){ return (n.id||n.receipt||'') === (oldSale.id||oldSale.receipt||'') && (oldSale.id||oldSale.receipt); });
+            if(!still && (oldSale.id||oldSale.receipt)) saveToCancelled(oldSale, 'deleted');
+          });
+        }
+        lastSales = JSON.stringify(newArr);
+      }
+    }catch(e){}
+    return origSet(key, value);
+  };
+
+  // 3. Abandoned: Hold Sale = abandoned
+  var holdBtn = document.getElementById('holdSaleBtn');
+  if(holdBtn) holdBtn.addEventListener('click', function(){
+    var sale = {
+      id:'held-'+Date.now(),
+      customerName:document.getElementById('customerName')?.value||'',
+      customerPhone:document.getElementById('customerPhone')?.value||'',
+      customerBike:document.getElementById('customerBike')?.value||'',
+      customerLocation:document.getElementById('customerLocation')?.value||'',
+      total:document.getElementById('grandTotalEl')?.textContent||'',
+      items:document.getElementById('cartItems')?.innerText||'',
+      reason:'abandoned - held, never completed',
+      abandonedAt:new Date().toISOString()
+    };
+    var list = getAbandoned(); list.unshift(sale);
+    localStorage.setItem(ABANDON_KEY, JSON.stringify(list));
+    pushAbandoned();
+    // Also show abandoned inside Cancelled list so you see everything in one place
+    saveToCancelled(sale, 'abandoned - held, never completed');
+  });
+
+  // 4. Render Cancelled tab
+  function renderCancelled(){
+    var el = document.getElementById('cancelledList');
+    if(!el) return;
+    var list = getCancelled();
+    var stats = document.getElementById('cancelledStats');
+    if(stats) stats.innerHTML = '<div class="stat"><strong>'+list.length+'</strong><span>Cancelled / Abandoned</span></div>';
+    if(!list.length){ el.innerHTML = '<p class="empty">No cancelled invoices yet.</p>'; return; }
+    el.innerHTML = list.map(function(s){
+      var name = s.customerName || s.customer || 'Unknown';
+      var receipt = s.receipt || s.receiptNo || s.receiptNumber || s.originalId || '';
+      var total = s.total || s.grandTotal || s.amount || '';
+      var when = s.cancelledAt || s.abandonedAt || '';
+      var whenTxt = when ? new Date(when).toLocaleString() : '';
+      return '<div class="sale-item" style="border:1px solid #fee2e2;border-radius:12px;padding:12px;margin-bottom:8px;background:#fff7f7"><div><strong>'+name+'</strong> <span style="color:#666">• '+receipt+'</span><div style="font-size:12px;color:#666">'+whenTxt+' • '+(s.cancelReason||'deleted')+'</div></div><div><strong>'+total+'</strong></div></div>';
+    }).join('');
+  }
+  renderCancelled();
+  // Re-render when you switch to Cancelled tab
+  document.addEventListener('click', function(e){ if(e.target.closest('[data-view="cancelled"]')) setTimeout(renderCancelled, 100); });
+  // Pull cancelled from cloud on load
+  if(sb) sb.from('nbm_store').select('*').eq('type','sync').eq('data->>key', CANCEL_KEY).limit(1).then(function(res){
+    if(res.data && res.data[0] && res.data[0].data && res.data[0].data.value){
+      localStorage.setItem(CANCEL_KEY, JSON.stringify(res.data[0].data.value));
+      renderCancelled();
+    }
+  });
 })();
 </script>
 </body>
