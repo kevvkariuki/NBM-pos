@@ -353,15 +353,20 @@
               <p id="cartCount">0 items</p>
             </div><button id="clearCartBtn" class="btn small ghost" type="button">Clear</button>
           </div>
-          <div class="customer-grid" style="position:relative">
-  <div style="position:relative">
-    <input id="customerName" placeholder="Customer name - tap to pick" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" name="nbm-customer-name" />
-    <div id="customerDropdown" style="display:none; position:absolute; left:0; right:0; top:100%; background:#fff; border:1px solid #ddd; border-radius:12px; z-index:999; max-height:220px; overflow:auto; box-shadow:0 10px 30px rgba(0,0,0,.15)"></div>
-  </div>
-  <input id="customerPhone" placeholder="Phone e.g. 0712..." inputmode="tel" autocomplete="off" name="nbm-phone" />
-  <input id="customerBike" placeholder="Bike e.g. Giant MTB" autocomplete="off" name="nbm-bike" />
-  <input id="customerLocation" placeholder="Location e.g. Westlands" autocomplete="off" name="nbm-location" />
-</div>
+          <div class="customer-grid">
+            <input id="customerName" list="customerList" placeholder="Customer name - tap to pick" autocomplete="off" />
+            <datalist id="customerList"></datalist>
+            <input id="customerPhone" placeholder="Phone e.g. 0712..." inputmode="tel" autocomplete="tel" />
+            <input id="customerBike" placeholder="Bike e.g. Giant MTB" />
+            <input id="customerLocation" placeholder="Location e.g. Westlands" />
+          </div>
+          <div id="cartItems" class="cart-items"></div>
+          <p id="emptyCart" class="empty">Tap a service or part to add it here.</p>
+          <details class="custom-box">
+            <summary>+ Add custom item / part</summary>
+            <div class="custom-grid"><input id="customName" placeholder="Item name" /><input id="customPrice"
+                type="number" min="0" step="1" placeholder="Price KSh" inputmode="decimal" /><button id="addCustomBtn"
+                class="btn navy" type="button">Add</button></div>
           </details>
           <div class="totals">
             <label>Discount<span class="discount-row"><input id="discountValue" type="number" min="0" step="1" value="0"
